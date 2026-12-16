@@ -1,4 +1,14 @@
 import { defineConfig } from 'vite';
+
 export default defineConfig({
-  server: { proxy: { '/api': 'http://localhost:3001' } }
+  publicDir: 'public',
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true
+  },
+  server: {
+    proxy: {
+      '/api': 'http://localhost:3001'
+    }
+  }
 });
