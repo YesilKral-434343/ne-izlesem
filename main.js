@@ -48,19 +48,138 @@ async function init(){
     ['#movie-grid','#tv-grid'].forEach(s=>$(s).innerHTML=`<p class="empty-state">${message}<br><br>Kurulum için README dosyasındaki TMDB adımlarını tamamlayın.</p>`);
   }
 }
+
 async function showDetail(id,type){
   try{
-    const item=await api(`${type}/${id}`,{language:'tr-TR',append_to_response:'credits,videos'});
+    const item=await api(`${type}/${id}`,{
+      language:'tr-TR',
+      append_to_response:'credits,videos,watch/providers'
+    });
+
     const title=item.title||item.name;
-    const backdrop=item.backdrop_path?IMG+'original'+item.backdrop_path:'';
-    const genres=(item.genres||[]).map(g=>`<span>${escapeHtml(g.name)}</span>`).join('');
-    const cast=(item.credits?.cast||[]).slice(0,5).map(x=>escapeHtml(x.name)).join(', ');
-    const saved=state.list.some(x=>x.id===item.id&&x.media_type===type);
-    $('#modal-content').innerHTML=`<div class="detail-hero" style="background-image:url('${backdrop}')"><div class="detail-info"><div class="eyebrow">${type==='tv'?'DİZİ':'FİLM'} · ★ ${Number(item.vote_average||0).toFixed(1)}</div><h2>${escapeHtml(title)}</h2><div class="detail-tags">${genres}<span>${(item.release_date||item.first_air_date||'').slice(0,4)}</span></div><p>${escapeHtml(item.overview||'Bu içerik için henüz açıklama bulunmuyor.')}</p><button class="primary-btn" id="detail-save">${saved?'Listemden çıkar':'Listeme ekle'}</button></div></div><div class="detail-body"><p class="muted">${type==='tv'?'Sezon sayısı':'Süre'}: ${type==='tv'?(item.number_of_seasons||'—')+' sezon':(item.runtime||'—')+' dakika'}</p><p class="muted">Oyuncular: ${cast||'Bilgi bulunamadı'}</p></div>`;
-    $('#modal').classList.add('open');$('#modal').setAttribute('aria-hidden','false');
-    $('#detail-save').onclick=()=>{toggleSave(item,type);$('#detail-save').textContent=state.list.some(x=>x.id===item.id&&x.media_type===type)?'Listemden çıkar':'Listeme ekle';};
-  }catch(e){toast(e.message)}
+    const backdrop=item.backdrop_path
+      ? IMG+'original'+item.backdrop_path
+      : '';
+
+    const genres=(item.genres||[])
+      .map(g=>`<span>${escapeHtml(g.name)}</span>`).join('');
+
+    const cast=(item.credits?.cast||[])
+      .slice(0,5).map(x=>escapeHtml(x.name)).join(', ');
+
+    const saved=state.list.some(
+      x=>x.id===item.id&&x.media_type===type
+    );
+
+    // Resmî YouTube fragmanını bul
+    const videos=item.videos?.results||[];
+    const trailer=videos.find(v=>
+      v.site==='YouTube' &&
+      v.type==='Trailer' &&
+      v.official
+    ) || videos.find(v=>
+      v.site==='YouTube' && v.type==='Trailer'
+    );
+
+    // Türkiye'deki yasal izleme seçeneklerini bul
+    const providers=item['watch/providers']?.results?.TR;
+    const services=[
+      ...(providers?.flatrate||[]),
+      ...(providers?.rent||[]),
+      ...(providers?.buy||[])
+    ];
+
+    const uniqueServices=[
+      ...new Map(services.map(p=>[p.provider_id,p])).values()
+    ];
+
+    const trailerHTML=trailer
+      ? `<section class="trailer-section">
+          <h3>🎬 Fragman</h3>
+          <div class="trailer-frame">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}"
+              title="${escapeHtml(title)} fragmanı"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+              loading="lazy">
+            </iframe>
+          </div>
+        </section>`
+      : `<section class="trailer-section">
+          <h3>🎬 Fragman</h3>
+          <p class="muted">Bu film için fragman bulunamadı.</p>
+        </section>`;
+
+    const servicesHTML=uniqueServices.length
+      ? `<section class="watch-section">
+          <h3>Yasal izleme platformları</h3>
+          <div class="watch-links">
+            ${uniqueServices.map(p=>
+              `<span class="watch-provider">${escapeHtml(p.provider_name)}</span>`
+            ).join('')}
+          </div>
+          <a href="${escapeHtml(providers.link)}"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="watch-more">
+             İzleme seçeneklerini gör <i data-lucide="arrow-up-right"></i>
+          </a>
+        </section>`
+      : `<section class="watch-section">
+          <h3>Yasal izleme platformları</h3>
+          <p class="muted">Türkiye için izleme seçeneği bulunamadı.</p>
+        </section>`;
+
+    $('#modal-content').innerHTML=`
+      <div class="detail-hero"
+           style="background-image:url('${backdrop}')">
+        <div class="detail-info">
+          <div class="eyebrow">
+            ${type==='tv'?'DİZİ':'FİLM'} ·
+            ★ ${Number(item.vote_average||0).toFixed(1)}
+          </div>
+          <h2>${escapeHtml(title)}</h2>
+          <div class="detail-tags">
+            ${genres}
+            <span>${(item.release_date||item.first_air_date||'').slice(0,4)}</span>
+          </div>
+          <p>${escapeHtml(item.overview||'Bu içerik için henüz açıklama bulunmuyor.')}</p>
+          <button class="primary-btn" id="detail-save">
+            ${saved?'Listemden çıkar':'Listeme ekle'}
+          </button>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <p class="muted">
+          ${type==='tv'?'Sezon sayısı':'Süre'}:
+          ${type==='tv'?(item.number_of_seasons||'—')+' sezon':(item.runtime||'—')+' dakika'}
+        </p>
+        <p class="muted">Oyuncular: ${cast||'Bilgi bulunamadı'}</p>
+        ${trailerHTML}
+        ${servicesHTML}
+      </div>
+    `;
+
+    createIcons({icons:{ArrowUpRight}});
+
+    $('#modal').classList.add('open');
+    $('#modal').setAttribute('aria-hidden','false');
+
+    $('#detail-save').onclick=()=>{
+      toggleSave(item,type);
+      $('#detail-save').textContent=
+        state.list.some(x=>x.id===item.id&&x.media_type===type)
+        ? 'Listemden çıkar'
+        : 'Listeme ekle';
+    };
+
+  }catch(e){
+    toast(e.message);
+  }
 }
+
 function toggleSave(item,type){
   const media=item.media_type||type;
   const exists=state.list.some(x=>x.id===item.id&&x.media_type===media);
