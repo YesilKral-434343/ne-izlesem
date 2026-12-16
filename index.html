@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090b10" />
+  <meta name="description" content="Ne İzlesem? Hemen rastgele bir film veya dizi seç, popüler yapımları keşfet, film ve dizileri ara ve izleme listene ekle." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta name="author" content="NE İZLESEM?" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="NE İZLESEM?" />
+  <meta property="og:title" content="NE İZLESEM? — Bugün Ne İzlesem?" />
+  <meta property="og:description" content="Kararsız kalma. Rastgele film veya dizi seç, keşfet ve izleme listeni oluştur." />
+  <meta property="og:image" content="/favicon.svg" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Ne İzlesem? | Film ve Dizi Keşfet, Rastgele Film Seç</title>
+  <link rel="preconnect" href="https://image.tmdb.org">
+  <link rel="preconnect" href="https://api.themoviedb.org">
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Ne İzlesem ana sayfa"><span class="brand-mark">N</span><span>NE <b>İZLESEM?</b></span></a>
+    <nav class="nav">
+      <a href="#home" class="active">Keşfet</a>
+      <a href="#movies">Filmler</a>
+      <a href="#series">Diziler</a>
+      <a href="#my-list">Listem <span id="list-count" class="count">0</span></a>
+    </nav>
+    <button class="random-nav-btn" id="random-pick"><i data-lucide="shuffle"></i><span>Ne İzlesem?</span></button>
+    <div class="header-actions">
+      <button class="icon-btn" id="search-toggle" aria-label="Arama"><i data-lucide="search"></i></button>
+      <button class="avatar" title="Misafir profil">M</button>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero" id="hero">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow"><span class="live-dot"></span> BUGÜN NE İZLESEM?</p>
+        <h1>Bir sonraki<br><em>favorini</em> keşfet.</h1>
+        <p class="hero-copy">Kararsız kaldıysan doğru yerdesin. Tek dokunuşla rastgele bir film veya dizi seç; keşfet, listene ekle, keyfine bak.</p>
+        <div class="hero-buttons">
+          <button class="primary-btn" id="hero-discover"><i data-lucide="play"></i> Keşfetmeye başla</button>
+          <button class="secondary-btn" id="hero-more"><i data-lucide="info"></i> Detayları gör</button>
+        </div>
+        <div class="hero-meta"><span class="rating"><i data-lucide="star"></i> <b id="hero-rating">—</b></span><span id="hero-year">Öne çıkan</span><span id="hero-type">Film</span></div>
+      </div>
+      <div class="hero-pagination"><span class="active"></span><span></span><span></span></div>
+    </section>
+
+    <section class="search-panel" id="search-panel">
+      <div class="search-heading"><div><p class="eyebrow">ARAMA</p><h2>Aklındaki ne?</h2></div><span class="muted">Film, dizi veya oyuncu ara</span></div>
+      <div class="search-box"><i data-lucide="search"></i><input id="search-input" type="search" placeholder="Örn. Interstellar, Breaking Bad..." autocomplete="off"><button id="search-clear" aria-label="Temizle"><i data-lucide="x"></i></button></div>
+      <div id="search-results" class="movie-grid search-results"></div>
+    </section>
+
+    <section class="content-section" id="animation">
+      <div class="section-heading"><div><p class="eyebrow">HER YAŞA UYGUN KEYİF</p><h2>Animasyon filmleri</h2></div><span class="muted">Özenle seçilmiş 5 film</span></div>
+      <div id="animation-grid" class="movie-grid"><div class="loading">Animasyonlar yükleniyor...</div></div>
+    </section>
+
+    <section class="content-section" id="movies">
+      <div class="section-heading"><div><p class="eyebrow">SENİN İÇİN SEÇTİK</p><h2>Popüler filmler</h2></div><a href="#movies" class="text-link" data-load="movie">Tümünü keşfet <i data-lucide="arrow-up-right"></i></a></div>
+      <div class="filter-row" id="movie-filters">
+        <button class="chip selected" data-genre="all">Tümü</button><button class="chip" data-genre="28">Aksiyon</button><button class="chip" data-genre="35">Komedi</button><button class="chip" data-genre="18">Dram</button><button class="chip" data-genre="27">Korku</button><button class="chip" data-genre="878">Bilim kurgu</button>
+      </div>
+      <div id="movie-grid" class="movie-grid"><div class="loading">Filmler yükleniyor...</div></div>
+    </section>
+
+    <section class="content-section" id="series">
+      <div class="section-heading"><div><p class="eyebrow">BÖLÜM BÖLÜM SÜRÜKLEYİCİ</p><h2>Popüler diziler</h2></div><a href="#series" class="text-link" data-load="tv">Tümünü keşfet <i data-lucide="arrow-up-right"></i></a></div>
+      <div id="tv-grid" class="movie-grid"><div class="loading">Diziler yükleniyor...</div></div>
+    </section>
+
+    <section class="content-section" id="my-list">
+      <div class="section-heading"><div><p class="eyebrow">SONRA İZLE</p><h2>Benim listem</h2></div><span class="muted">Bu tarayıcıda saklanır</span></div>
+      <div id="my-list-grid" class="movie-grid"><p class="empty-state">Henüz listene bir şey eklemedin. Beğendiğin içeriklerdeki + simgesine dokun.</p></div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">N</span><span>NE <b>İZLESEM?</b></span></a><p>Film gecene ilham olsun. Film ve dizi verileri TMDB tarafından sağlanır.</p><p class="tmdb-note">This product uses the TMDB API but is not endorsed or certified by TMDB.</p><span>© 2026 NE İZLESEM?</span></footer>
+
+  <div class="modal-backdrop" id="modal" aria-hidden="true">
+    <div class="detail-modal"><button class="modal-close" id="modal-close" aria-label="Kapat"><i data-lucide="x"></i></button><div id="modal-content"></div></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
