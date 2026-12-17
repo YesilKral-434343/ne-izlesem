@@ -1,1 +1,169 @@
 
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yönetici Paneli</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      background: #101014;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    .panel {
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 25px;
+      background: #1c1c24;
+      border-radius: 14px;
+    }
+    h1 { text-align: center; }
+    input, textarea, button {
+      width: 100%;
+      padding: 13px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    input, textarea {
+      background: #30303a;
+      color: white;
+    }
+    button {
+      background: #e50914;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+    .movie {
+      background: #30303a;
+      padding: 14px;
+      margin-top: 12px;
+      border-radius: 8px;
+    }
+    .movie button { background: #a51b24; }
+    #message { color: #ff7777; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <section id="login">
+      <h1>Yönetici Girişi</h1>
+      <input id="password" type="password" placeholder="Yönetici şifresi">
+      <button onclick="login()">Giriş Yap</button>
+      <p id="message"></p>
+    </section>
+
+    <section id="admin" class="hidden">
+      <h1>Film Yönetimi</h1>
+      <h3>Yeni Film Ekle</h3>
+      <input id="title" placeholder="Film adı">
+      <input id="year" type="number" placeholder="Yapım yılı">
+      <input id="poster" placeholder="Afiş görselinin URL adresi">
+      <textarea id="description" placeholder="Film açıklaması"></textarea>
+      <button onclick="addMovie()">Film Ekle</button>
+      <p id="status"></p>
+      <h3>Eklenen Filmler</h3>
+      <div id="movies"></div>
+    </section>
+  </div>
+
+  <script>
+    let token = "";
+
+    async function login() {
+      const password = document.getElementById("password").value;
+      const response = await fetch("/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        document.getElementById("message").textContent = data.error || "Giriş başarısız.";
+        return;
+      }
+
+      token = data.token;
+      document.getElementById("login").classList.add("hidden");
+      document.getElementById("admin").classList.remove("hidden");
+      loadMovies();
+    }
+
+    async function loadMovies() {
+      const response = await fetch("/admin/movies");
+      const movies = await response.json();
+      const container = document.getElementById("movies");
+      container.innerHTML = "";
+
+      movies.forEach(movie => {
+        const item = document.createElement("div");
+        item.className = "movie";
+
+        const name = document.createElement("strong");
+        name.textContent = movie.title;
+
+        const remove = document.createElement("button");
+        remove.textContent = "Filmi Sil";
+        remove.onclick = () => deleteMovie(movie.id);
+
+        item.append(name, remove);
+        container.appendChild(item);
+      });
+    }
+
+    async function addMovie() {
+      const response = await fetch("/admin/movies", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({
+          title: document.getElementById("title").value,
+          year: document.getElementById("year").value,
+          poster: document.getElementById("poster").value,
+          description: document.getElementById("description").value
+        })
+      });
+
+      const data = await response.json();
+      document.getElementById("status").textContent =
+        response.ok ? "Film eklendi!" : (data.error || "Film eklenemedi.");
+
+      if (response.ok) {
+        document.getElementById("title").value = "";
+        document.getElementById("year").value = "";
+        document.getElementById("poster").value = "";
+        document.getElementById("description").value = "";
+        loadMovies();
+      }
+    }
+
+    async function deleteMovie(id) {
+      if (!confirm("Bu filmi silmek istiyor musun?")) return;
+
+      const response = await fetch("/admin/movies", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ id })
+      });
+
+      if (response.ok) loadMovies();
+      else alert("Film silinemedi.");
+    }
+  </script>
+</body>
+</html>
