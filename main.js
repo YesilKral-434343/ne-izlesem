@@ -217,8 +217,8 @@ $('#random-pick')?.addEventListener('click',()=>{
   setTimeout(()=>{
     document.querySelectorAll('#movie-grid .movie-card').forEach((card,i)=>{
       card.animate([
-        {opacity:0, transform:'translateX(120px)'},
-        {opacity:1, transform:'translateX(0)'}
+        {transform:'translateX(140px)'},
+        {transform:'translateX(0)'}
       ],{
         duration:900,
         delay:i*120,
