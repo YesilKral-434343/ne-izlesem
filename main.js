@@ -181,34 +181,6 @@ async function showDetail(id,type){
 }
 
 
-function toggleSave(item,type){
-  const media=item.media_type||type;
-  const exists=state.list.some(x=>x.id===item.id&&x.media_type===media);
-
-  if(exists){
-    state.list=state.list.filter(x=>!(x.id===item.id&&x.media_type===media));
-    toast('Listeden çıkarıldı.');
-  }else{
-    state.list.unshift({...item,media_type:media});
-    toast('Listene eklendi! 💚');
-  }
-
-  saveList();
-  renderAll();
-
-  if(!exists){
-    const btn=document.querySelector(
-      `.save-btn[data-save="${item.id}"][data-type="${media}"]`
-    );
-
-    if(btn){
-      btn.classList.remove('favorite-burst');
-      void btn.offsetWidth;
-      btn.classList.add('favorite-burst');
-      setTimeout(()=>btn.classList.remove('favorite-burst'),700);
-    }
-  }
-}
 
 document.addEventListener('click',e=>{
   const save=e.target.closest('[data-save]');
@@ -234,7 +206,39 @@ function pickRandom(){
   const chosen = pool[Math.floor(Math.random()*pool.length)];
   showDetail(chosen.id, chosen.media_type);
 }
+function toggleSave(item,type){
+  const media=item.media_type||type;
+  const exists=state.list.some(
+    x=>String(x.id)===String(item.id)&&x.media_type===media
+  );
 
+  if(exists){
+    state.list=state.list.filter(
+      x=>!(String(x.id)===String(item.id)&&x.media_type===media)
+    );
+    toast('Listeden çıkarıldı.');
+  }else{
+    state.list.unshift({...item,media_type:media});
+    toast('Listene eklendi! 💚');
+  }
+
+  saveList();
+  renderAll();
+
+  if(!exists){
+    const btn=[...document.querySelectorAll('.save-btn')].find(
+      b=>String(b.dataset.save)===String(item.id)&&b.dataset.type===media
+    );
+
+    if(btn){
+      btn.classList.remove('favorite-burst');
+      void btn.offsetWidth;
+      btn.classList.add('favorite-burst');
+
+      setTimeout(()=>btn.classList.remove('favorite-burst'),700);
+    }
+  }
+}
   
 
 $('#discover-close').onclick=()=>{
