@@ -211,24 +211,9 @@ function pickRandom(){
   const chosen = pool[Math.floor(Math.random()*pool.length)];
   showDetail(chosen.id, chosen.media_type);
 }
-$('#random-pick')?.addEventListener('click',()=>{
-  $('#movies')?.scrollIntoView({behavior:'smooth'});
 
-  setTimeout(()=>{
-    document.querySelectorAll('#movie-grid .movie-card').forEach((card,i)=>{
-      card.animate([
-        {transform:'translateX(140px)'},
-        {transform:'translateX(0)'}
-      ],{
-        duration:900,
-        delay:i*120,
-        easing:'cubic-bezier(.22,.8,.25,1)',
-        fill:'both'
-      });
-    });
-  },500);
-});
-$('#hero-discover').onclick=()=>{
+  
+$('#random-pick').onclick=()=>{
   const overlay=$('#discover-overlay');
   const track=$('#discover-track');
   const selected=$('#discover-selected');
