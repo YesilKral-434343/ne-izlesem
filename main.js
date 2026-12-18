@@ -228,6 +228,22 @@ $('#random-pick')?.addEventListener('click',()=>{
     });
   },500);
 });
-$('#hero-discover').onclick=()=>$('#movies').scrollIntoView({behavior:'smooth'});
+$('#hero-discover').onclick=()=>{
+  const grid=$('#movie-grid');
+  $('#movies').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{
+    grid?.querySelectorAll('.movie-card').forEach((card,i)=>{
+      card.animate([
+        {opacity:0,transform:'translateX(140px)'},
+        {opacity:1,transform:'translateX(0)'}
+      ],{
+        duration:1100,
+        delay:i*100,
+        easing:'cubic-bezier(.22,.8,.25,1)',
+        fill:'both'
+      });
+    });
+  },500);
+};
 $('#hero-more').onclick=()=>state.hero&&showDetail(state.hero.id,'movie');
 init();
