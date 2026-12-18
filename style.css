@@ -250,3 +250,13 @@
     transform: scale(1.3) rotate(100deg);
   }
 }
+
+.save-btn {
+  position: relative;
+}
+
+.save-btn.favorite-burst::after {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
