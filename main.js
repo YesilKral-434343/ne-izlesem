@@ -211,7 +211,15 @@ function pickRandom(){
   const chosen = pool[Math.floor(Math.random()*pool.length)];
   showDetail(chosen.id, chosen.media_type);
 }
-$('#random-pick')?.addEventListener('click',pickRandom);
+$('#random-pick')?.addEventListener('click',()=>{
+  $('#movies')?.scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('#movie-grid .movie-card').forEach((card,i)=>{
+    card.style.animation='none';
+    void card.offsetWidth;
+    card.style.animation='';
+    card.style.animationDelay=(i*0.08)+'s';
+  });
+});
 $('#hero-discover').onclick=()=>$('#movies').scrollIntoView({behavior:'smooth'});
 $('#hero-more').onclick=()=>state.hero&&showDetail(state.hero.id,'movie');
 init();
