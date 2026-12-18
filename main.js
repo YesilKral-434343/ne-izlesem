@@ -236,7 +236,7 @@ $('#random-pick').onclick=()=>{
 
     const cards=[...track.querySelectorAll('.movie-card')];
 const chosen=cards[Math.floor(Math.random()*cards.length)];
-    });
+    
 
     const id=chosen.dataset.detail;
     const movie=movies.find(x=>String(x.id)===String(id));
