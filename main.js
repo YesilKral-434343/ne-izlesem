@@ -211,7 +211,7 @@ function pickRandom(){
   const chosen = pool[Math.floor(Math.random()*pool.length)];
   showDetail(chosen.id, chosen.media_type);
 }
-$('#random-pick').onclick=pickRandom;
+$('#random-pick')?.addEventListener('click',pickRandom);
 $('#hero-discover').onclick=()=>$('#movies').scrollIntoView({behavior:'smooth'});
 $('#hero-more').onclick=()=>state.hero&&showDetail(state.hero.id,'movie');
 init();
