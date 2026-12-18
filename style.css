@@ -290,3 +290,42 @@
   height: 17px;
   display: block;
 }
+/* YeşilFilms favori butonu */
+.save-btn {
+  transition: background .25s ease, color .25s ease, transform .2s ease;
+}
+
+.save-btn.saved {
+  background: #39e600 !important;
+  color: #071000 !important;
+  border-color: #39e600 !important;
+  box-shadow: 0 0 12px rgba(57,230,0,.45);
+}
+
+.save-btn.favorite-burst {
+  animation: favoritePop .35s ease;
+}
+
+.save-btn.favorite-burst::before,
+.save-btn.favorite-burst::after {
+  content: "✦";
+  position: absolute;
+  color: #39e600;
+  font-size: 13px;
+  pointer-events: none;
+  animation: favoriteSpark .7s ease-out forwards;
+}
+
+.save-btn.favorite-burst::after {
+  content: "✧";
+  animation-delay: .08s;
+}
+
+@keyframes favoritePop {
+  50% { transform: scale(1.2); }
+}
+
+@keyframes favoriteSpark {
+  from { opacity: 1; transform: translate(0,0) scale(.7); }
+  to { opacity: 0; transform: translate(15px,-17px) scale(1.3); }
+}
