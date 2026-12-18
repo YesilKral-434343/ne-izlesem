@@ -19,3 +19,30 @@
 .primary-btn:hover {
   background: #d7ff86;
 }
+/* YeşilFilms film kartı animasyonu */
+#movie-grid .movie-card {
+  animation: filmSagdanGelsin 0.9s cubic-bezier(.22,.8,.25,1) both;
+}
+
+#movie-grid .movie-card:nth-child(2) { animation-delay: .08s; }
+#movie-grid .movie-card:nth-child(3) { animation-delay: .16s; }
+#movie-grid .movie-card:nth-child(4) { animation-delay: .24s; }
+#movie-grid .movie-card:nth-child(5) { animation-delay: .32s; }
+#movie-grid .movie-card:nth-child(6) { animation-delay: .40s; }
+
+@keyframes filmSagdanGelsin {
+  from {
+    opacity: 0;
+    transform: translateX(70px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #movie-grid .movie-card {
+    animation: none;
+  }
+}
