@@ -180,13 +180,36 @@ async function showDetail(id,type){
   }
 }
 
+
 function toggleSave(item,type){
   const media=item.media_type||type;
   const exists=state.list.some(x=>x.id===item.id&&x.media_type===media);
-  if(exists){state.list=state.list.filter(x=>!(x.id===item.id&&x.media_type===media));toast('Listenden çıkarıldı.')}
-  else{state.list.unshift({...item,media_type:media});toast('Listene eklendi!')}
+
+  if(exists){
+    state.list=state.list.filter(x=>!(x.id===item.id&&x.media_type===media));
+    toast('Listeden çıkarıldı.');
+  }else{
+    state.list.unshift({...item,media_type:media});
+    toast('Listene eklendi! 💚');
+  }
+
+  saveList();
   renderAll();
+
+  if(!exists){
+    const btn=document.querySelector(
+      `.save-btn[data-save="${item.id}"][data-type="${media}"]`
+    );
+
+    if(btn){
+      btn.classList.remove('favorite-burst');
+      void btn.offsetWidth;
+      btn.classList.add('favorite-burst');
+      setTimeout(()=>btn.classList.remove('favorite-burst'),700);
+    }
+  }
 }
+
 document.addEventListener('click',e=>{
   const save=e.target.closest('[data-save]');
   if(save){e.stopPropagation();const id=Number(save.dataset.save),type=save.dataset.type;const item=[...state.movies,...state.tv,...state.animation,...state.search,...state.list].find(x=>x.id===id);if(item)toggleSave(item,type);return}
