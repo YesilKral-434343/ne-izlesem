@@ -241,6 +241,7 @@ $('#random-pick').onclick=()=>{
   const pool=available.length?available:movies;
   const chosen=pool[Math.floor(Math.random()*pool.length)];
 
+  
   overlay._timer=setTimeout(()=>{
     track.style.animationPlayState='paused';
 
@@ -251,6 +252,21 @@ $('#random-pick').onclick=()=>{
       <p>${chosen.overview||'Bu film için açıklama bulunmuyor.'}</p>
     `;
   },6000);
+
+  track.onclick=e=>{
+    const item=e.target.closest('.movie-card');
+    if(!item)return;
+
+    const movie=movies.find(x=>String(x.id)===String(item.dataset.detail));
+
+    if(movie){
+      selected.innerHTML=`
+        <h3>${movie.title||movie.name}</h3>
+        <p>${movie.overview||'Bu film için açıklama bulunmuyor.'}</p>
+      `;
+    }
+  };
+
 
   track.onclick=e=>{
     const item=e.target.closest('.movie-card');
