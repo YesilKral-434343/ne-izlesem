@@ -235,15 +235,7 @@ $('#random-pick').onclick=()=>{
     track.style.animationPlayState='paused';
 
     const cards=[...track.querySelectorAll('.movie-card')];
-    const center=track.parentElement.getBoundingClientRect().left+
-                 track.parentElement.clientWidth/2;
-
-    const chosen=cards.reduce((best,item)=>{
-      const r=item.getBoundingClientRect();
-      return Math.abs(r.left+r.width/2-center)<
-             Math.abs(best.getBoundingClientRect().left+
-             best.getBoundingClientRect().width/2-center)
-             ?item:best;
+const chosen=cards[Math.floor(Math.random()*cards.length)];
     });
 
     const id=chosen.dataset.detail;
