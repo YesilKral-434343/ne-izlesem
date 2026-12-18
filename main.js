@@ -229,21 +229,75 @@ $('#random-pick')?.addEventListener('click',()=>{
   },500);
 });
 $('#hero-discover').onclick=()=>{
-  const grid=$('#movie-grid');
-  $('#movies').scrollIntoView({behavior:'smooth'});
-  setTimeout(()=>{
-    grid?.querySelectorAll('.movie-card').forEach((card,i)=>{
-      card.animate([
-        {opacity:0,transform:'translateX(140px)'},
-        {opacity:1,transform:'translateX(0)'}
-      ],{
-        duration:1100,
-        delay:i*100,
-        easing:'cubic-bezier(.22,.8,.25,1)',
-        fill:'both'
-      });
+  const overlay=$('#discover-overlay');
+  const track=$('#discover-track');
+  const selected=$('#discover-selected');
+  const movies=state.movies||[];
+
+  if(!movies.length){
+    toast('Filmler henüz yüklenmedi.');
+    return;
+  }
+
+  overlay.classList.add('open');
+  track.innerHTML=movies.map(x=>card(x,'movie')).join('');
+  track.innerHTML+=track.innerHTML;
+  track.style.animationPlayState='running';
+
+  clearTimeout(overlay._timer);
+
+  overlay._timer=setTimeout(()=>{
+    track.style.animationPlayState='paused';
+
+    const cards=[...track.querySelectorAll('.movie-card')];
+    const center=track.parentElement.getBoundingClientRect().left+
+                 track.parentElement.clientWidth/2;
+
+    const chosen=cards.reduce((best,item)=>{
+      const r=item.getBoundingClientRect();
+      return Math.abs(r.left+r.width/2-center)<
+             Math.abs(best.getBoundingClientRect().left+
+             best.getBoundingClientRect().width/2-center)
+             ?item:best;
     });
-  },500);
+
+    const id=chosen.dataset.detail;
+    const movie=movies.find(x=>String(x.id)===String(id));
+
+    if(movie){
+      selected.innerHTML=
+        `<h3>${movie.title||movie.name}</h3>
+         <p>${movie.overview||'Bu film için açıklama bulunmuyor.'}</p>`;
+    }
+  },6000);
+
+  track.onclick=e=>{
+    const item=e.target.closest('.movie-card');
+    if(!item)return;
+    const movie=movies.find(x=>String(x.id)===String(item.dataset.detail));
+    if(movie)showDetail(movie.id,'movie');
+    overlay.classList.remove('open');
+  };
 };
+
+$('#discover-close').onclick=()=>{
+  $('#discover-overlay').classList.remove('open');
+};
+  
+  
+  
+    
+      
+        
+        
+      
+        
+        
+        
+        
+      
+    
+  
+
 $('#hero-more').onclick=()=>state.hero&&showDetail(state.hero.id,'movie');
 init();
