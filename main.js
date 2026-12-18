@@ -6,8 +6,8 @@ const IMG = 'https://image.tmdb.org/t/p/';
 const state = { hero: null, movies: [], tv: [], animation: [], search: [], genre: 'all', list: loadList() };
 const $ = (s) => document.querySelector(s);
 const escapeHtml = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function loadList(){ try{return JSON.parse(localStorage.getItem('neizlesem-list')||'[]')}catch{return []} }
-function saveList(){localStorage.setItem('neizlesem-list',JSON.stringify(state.list));$('#list-count').textContent=state.list.length}
+function loadList(){ try{return JSON.parse(localStorage.getItem('yesilfilms-list')||'[]')}catch{return []} }
+function saveList(){localStorage.setItem('yesilfilms-list',JSON.stringify(state.list));$('#list-count').textContent=state.list.length}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
 async function api(path, params={}) {
   const query = new URLSearchParams(params).toString();
