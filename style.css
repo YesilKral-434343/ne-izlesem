@@ -260,3 +260,33 @@
   left: 50%;
   transform: translate(-50%, -50%);
 }
+
+/* Favori simgesi her kartta görünür */
+.movie-card .save-btn {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  visibility: visible;
+  cursor: pointer;
+  color: white;
+  background: rgba(0,0,0,.8);
+  border: 1px solid rgba(255,255,255,.3);
+}
+
+/* Favoriye eklenince yeşil */
+.movie-card .save-btn.saved {
+  color: #39e600 !important;
+  border-color: #39e600;
+  background: rgba(0,0,0,.9);
+}
+
+.movie-card .save-btn svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
