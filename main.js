@@ -213,6 +213,11 @@ function pickRandom(){
 }
 
   
+
+$('#discover-close').onclick=()=>{
+  $('#discover-overlay').classList.remove('open');
+};
+
 $('#random-pick').onclick=()=>{
   const overlay=$('#discover-overlay');
   const track=$('#discover-track');
@@ -231,35 +236,39 @@ $('#random-pick').onclick=()=>{
 
   clearTimeout(overlay._timer);
 
+  const previous=overlay.dataset.lastMovieId;
+  const available=movies.filter(x=>String(x.id)!==previous);
+  const pool=available.length?available:movies;
+  const chosen=pool[Math.floor(Math.random()*pool.length)];
+
   overlay._timer=setTimeout(()=>{
     track.style.animationPlayState='paused';
 
-    const cards=[...track.querySelectorAll('.movie-card')];
-const chosen=cards[Math.floor(Math.random()*cards.length)];
-    
+    overlay.dataset.lastMovieId=String(chosen.id);
 
-    const id=chosen.dataset.detail;
-    const movie=movies.find(x=>String(x.id)===String(id));
-
-    if(movie){
-      selected.innerHTML=
-        `<h3>${movie.title||movie.name}</h3>
-         <p>${movie.overview||'Bu film için açıklama bulunmuyor.'}</p>`;
-    }
+    selected.innerHTML=`
+      <h3>${chosen.title||chosen.name}</h3>
+      <p>${chosen.overview||'Bu film için açıklama bulunmuyor.'}</p>
+    `;
   },6000);
-  };
 
   track.onclick=e=>{
     const item=e.target.closest('.movie-card');
     if(!item)return;
-    const movie=movies.find(x=>String(x.id)===String(item.dataset.detail));
-    if(movie)showDetail(movie.id,'movie');
-    overlay.classList.remove('open');
-  };
-};
 
-$('#discover-close').onclick=()=>{
-  $('#discover-overlay').classList.remove('open');
+    const movie=movies.find(x=>String(x.id)===String(item.dataset.detail));
+    if(movie){
+      selected.innerHTML=`
+        <h3>${movie.title||movie.name}</h3>
+        <p>${movie.overview||'Bu film için açıklama bulunmuyor.'}</p>
+      `;
+    }
+  };
+
+  $('#discover-close').onclick=()=>{
+    overlay.classList.remove('open');
+    clearTimeout(overlay._timer);
+  };
 };
   
   
