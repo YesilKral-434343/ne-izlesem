@@ -247,6 +247,7 @@ const chosen=cards[Math.floor(Math.random()*cards.length)];
          <p>${movie.overview||'Bu film için açıklama bulunmuyor.'}</p>`;
     }
   },6000);
+  };
 
   track.onclick=e=>{
     const item=e.target.closest('.movie-card');
